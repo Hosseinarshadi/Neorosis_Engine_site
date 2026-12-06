@@ -42,6 +42,10 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
 .top .wrap{display:flex;align-items:center;gap:8px 22px;min-height:56px;flex-wrap:wrap}
 .mark{font:400 17px "Major Mono Display",monospace;text-decoration:none;margin-right:auto;letter-spacing:.02em}
 .mark b{font-weight:400;color:var(--red)}
+.mark .sl{color:var(--ink);-webkit-text-stroke:.9px currentColor}
+.mark{min-width:13.8ch}
+.mark .cur{display:inline-block;width:.6ch;color:var(--ink);-webkit-text-stroke:0;animation:blinkc 1s steps(1) infinite}.mark .cur::after{content:"_"}
+@keyframes blinkc{50%{opacity:0}}
 .top nav{display:flex;flex-wrap:wrap}
 .top nav a{text-decoration:none;color:var(--mute);padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .top nav a kbd{font:inherit;font-size:11px;color:var(--dim);border:1px solid var(--line);padding:0 5px}
@@ -51,7 +55,7 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
 .sw:hover{color:var(--ink)}
 </style>
 <header class="top"><div class="wrap">
-  <a class="mark" href="#home">neosis<b>/</b>engine</a>
+  <a class="mark" href="#home">neosis<span class="sl">/</span><b>engine</b></a>
   <nav aria-label="Main">
     <a href="#home">Home</a><a href="#works">Projects</a><a href="#research">Research</a><a href="#logs">Blog</a><a href="#operator">About</a>
   </nav>
@@ -146,13 +150,13 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
 @media(max-width:600px){.logs a{grid-template-columns:minmax(0,1fr)}.logs .rt{text-align:left}}
 </style>
 <section id="v-works" class="view band"><div class="wrap">
-  <div class="sh"><h2 data-scr>Projects</h2><span class="cmd">Research projects, completed and in progress</span><a class="more" href="#works" data-only="home">All projects →</a></div>
+  <div class="sh"><h2 data-scr>Projects</h2><span class="cmd">Research in progress and completed projects</span><a class="more" href="#works" data-only="home">All projects →</a></div>
   <div class="flags" id="wf" data-only="works"></div>
   <ul class="ls" id="wl"></ul>
 </div></section>
 
 <section id="v-research" class="view band"><div class="wrap">
-  <div class="sh"><h2 data-scr>Research</h2><span class="cmd">Published and accepted papers</span><a class="more" href="#research" data-only="home">All research →</a></div>
+  <div class="sh"><h2 data-scr>Research</h2><span class="cmd">Published and accepted research papers</span><a class="more" href="#research" data-only="home">All research →</a></div>
   <ul class="tx" id="rl"></ul>
 </div></section>
 
@@ -176,12 +180,12 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
   <div class="sh"><h2 data-scr>About</h2><span class="cmd">Who's behind this</span></div>
   <div class="op">
     <div>
-      <p>I'm Hossein Arshadi, a researcher at the Schulich School of Business, York University, in Toronto. I work where AI meets cybersecurity: AI-assisted threat hunting, governance for autonomous agents, responsible AI, and the cryptography and incentives behind blockchains.</p>
+      <p>I'm Hossein Arshadi, a researcher at the Schulich School of Business, York University, in Toronto. I work where AI meets cybersecurity: AI-assisted security, governance for autonomous agents, responsible AI, and cryptography.</p>
       <p>Neosis Engine is where that work lives. Papers are posted as they're published, projects are built in the open, and the blog is where I think out loud about technology.</p>
     </div>
     <dl class="kv">
       <div><dt>name</dt><dd>Hossein Arshadi</dd></div>
-      <div><dt>focus</dt><dd>AI security · threat hunting · agentic AI governance · responsible AI · blockchain</dd></div>
+      <div><dt>focus</dt><dd>AI security · AI governance · responsible AI · blockchain</dd></div>
       <div><dt>based</dt><dd>Schulich School of Business, York University · Toronto</dd></div>
       <div><dt>email</dt><dd><a href="mailto:hosar@yorku.ca">hosar@yorku.ca</a></dd></div>
       <div><dt>links</dt><dd><a href="https://scholar.google.ca/citations?user=fkGFo_oAAAAJ&amp;hl=en">google scholar</a> · <a href="https://www.researchgate.net/profile/Hossein-Arshadi-5">researchgate</a></dd></div>
@@ -511,6 +515,14 @@ const end=()=>{drag=null};box.addEventListener('pointerup',end);box.addEventList
 if(document.fonts)document.fonts.ready.then(size);
 if(!paused)requestAnimationFrame(tick);
 route();scramble($('.word'));
+/* logo: typed out like code, every 8 seconds */
+{const mk=$('.mark');if(mk&&!reduce){mk.setAttribute('aria-label','neosis/engine');const chs=[];
+ const wrapC=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(ch=>{const s=document.createElement('span');s.className='c';s.textContent=ch;s.setAttribute('aria-hidden','true');chs.push(s);f.appendChild(s)});c.replaceWith(f)}else wrapC(c)})};wrapC(mk);
+ const cur=document.createElement('span');cur.className='cur';cur.setAttribute('aria-hidden','true');
+ const show=n=>{chs.forEach((s,i)=>s.hidden=i>=n);if(n===0)mk.prepend(cur);else chs[n-1].after(cur)};
+ let n=0;const typ=()=>{n++;show(n);if(n<chs.length)setTimeout(typ,70+Math.random()*90)};
+ const del=()=>{n--;show(n);if(n>0)setTimeout(del,35);else setTimeout(typ,300)};
+ show(0);setTimeout(typ,400);setInterval(()=>{n=chs.length;del()},8000)}}
 }
 </script>
 </body>

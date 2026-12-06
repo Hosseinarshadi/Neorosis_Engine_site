@@ -110,7 +110,7 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
 .flags button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);min-height:38px;padding:0 10px;cursor:pointer}
 .flags button[aria-pressed=true]{color:#fff;background:var(--red);border-color:var(--red)}.flags button:hover{color:var(--rl)}
 .ls{list-style:none;margin:0;padding:0;border-top:1px dashed var(--dim)}
-.ls a{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 11em 3.5em;gap:16px;padding:14px 6px;border-bottom:1px dashed var(--line);text-decoration:none;align-items:baseline}
+.ls a{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 11em 3.5em;gap:16px;padding:14px 6px;border-bottom:1px dashed var(--line);text-decoration:none;align-items:baseline}
 .ls a:hover{background:var(--bg2)}
 .ls a:hover .nm{color:var(--rl)}
 .ls .nm{font-weight:700;font-size:16px}
@@ -234,13 +234,13 @@ footer a{color:var(--mute);text-decoration:none}footer a:hover{color:var(--ink)}
 <script>
 {
 const PROJECTS=[
- {id:'next-hop',title:'Next Hop',sub:'When an AI assistant helps a threat hunter, who should decide which piece of evidence to check next?',year:2026,status:'Under review',tags:['threat hunting','human-AI'],on:true,art:'field',seed:7,
+ {id:'threat-hunting-copilot',title:'AI Co-Pilot for Threat Hunting',sub:'When an AI assistant helps a threat hunter, who should decide which piece of evidence to check next?',year:2026,status:'Under review',tags:['threat hunting','human-AI'],on:true,art:'field',seed:7,
   body:'<p>Threat hunting is a chain of small decisions: which log, host or alert to look at next. AI assistants can now propose those next steps, which raises a design question that is easy to skip: how much of that choice should be handed to the machine?</p><p>This project studies different ways of sharing evidence selection between analysts and AI, and what each does to the quality of an investigation and to the analyst\'s sense of control.</p><h2>status</h2><p>Paper submitted and under review.</p>'},
- {id:'civic-circuit',title:'Civic Circuit',sub:'Turning public-sector policy into concrete AI system architecture for digital government services.',year:2026,status:'Under review',tags:['governance','public sector'],on:true,art:'field',seed:3,
+ {id:'policy-to-architecture',title:'Policy-to-Architecture for Public AI',sub:'Turning public-sector policy into concrete AI system architecture for digital government services.',year:2026,status:'Under review',tags:['governance','public sector'],on:true,art:'field',seed:3,
   body:'<p>Governments publish principles for responsible AI, but engineers building public digital services need something they can actually implement. There is a gap between a policy sentence and a system diagram.</p><p>This project develops a structured way to translate policy requirements into architectural components and controls for AI-enabled public services.</p><h2>status</h2><p>Paper submitted and under review.</p>'},
- {id:'override',title:'Override',sub:'What happens when the rules governing an AI agent pull in different directions?',year:2026,status:'Internal review',tags:['agents','governance'],on:true,art:'field',seed:11,
+ {id:'agent-governance',title:'Governance Conflicts in AI Agents',sub:'What happens when the rules governing an AI agent pull in different directions?',year:2026,status:'Internal review',tags:['agents','governance'],on:true,art:'field',seed:11,
   body:'<p>Autonomous agents are being given permissions, limits and exception rules all at once. Those controls are usually designed one at a time, and they can conflict: a narrowly scoped permission may clash with a broad exception policy, leaving the agent, and its operators, unsure what should win.</p><p>This project examines how the granularity of an agent\'s authority interacts with its exception policies, and how to design controls that hold together.</p><h2>status</h2><p>Manuscript in internal review, being developed for a journal.</p>'},
- {id:'mirage',title:'Mirage',sub:'Agents learn from feedback. What if some of that feedback is designed to mislead?',year:2026,status:'Internal review',tags:['agents','adversarial ML'],on:true,art:'field',seed:5,
+ {id:'agent-feedback',title:'Deceptive Feedback in AI Agents',sub:'Agents learn from feedback. What if some of that feedback is designed to mislead?',year:2026,status:'Internal review',tags:['agents','adversarial ML'],on:true,art:'field',seed:5,
   body:'<p>Agentic systems improve by learning from signals about how well they did. An adversary who can shape those signals can teach an agent the wrong lesson without ever touching its code.</p><p>This project explores how agents can weigh feedback by how credible its source is, so that deceptive signals carry less influence over what the agent learns.</p><h2>status</h2><p>Manuscript in internal review.</p>'}
 ];
 const RESEARCH=[

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://neosis-engine.com/sitemap.xml

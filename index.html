@@ -95,7 +95,7 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
       <div class="m">see also: <span class="r">emergence</span>, zero-day, ghost in the weights</div>
     </div>
     <div class="hints"><a class="go" href="#works" style="border:0">Browse projects →</a><a class="go ghost" href="#logs">Read the blog</a></div>
-    <p class="note">Projects section still shows sample content.</p>
+    
   </div>
   <div class="core" id="core" aria-label="Rotating ASCII engine core, drag to spin" role="img"><canvas id="cv"></canvas><span class="cap">drag to spin</span></div>
 </div></section>
@@ -110,7 +110,7 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
 .flags button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);min-height:38px;padding:0 10px;cursor:pointer}
 .flags button[aria-pressed=true]{color:#fff;background:var(--red);border-color:var(--red)}.flags button:hover{color:var(--rl)}
 .ls{list-style:none;margin:0;padding:0;border-top:1px dashed var(--dim)}
-.ls a{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7em 4em;gap:16px;padding:14px 6px;border-bottom:1px dashed var(--line);text-decoration:none;align-items:baseline}
+.ls a{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 11em 3.5em;gap:16px;padding:14px 6px;border-bottom:1px dashed var(--line);text-decoration:none;align-items:baseline}
 .ls a:hover{background:var(--bg2)}
 .ls a:hover .nm{color:var(--rl)}
 .ls .nm{font-weight:700;font-size:16px}
@@ -139,7 +139,7 @@ body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2p
 @media(max-width:600px){.logs a{grid-template-columns:minmax(0,1fr)}.logs .rt{text-align:left}}
 </style>
 <section id="v-works" class="view band"><div class="wrap">
-  <div class="sh"><h2 data-scr>Projects</h2><span class="cmd">Things I've built and experiments in progress</span><a class="more" href="#works" data-only="home">All projects →</a></div>
+  <div class="sh"><h2 data-scr>Projects</h2><span class="cmd">Ongoing research, in review or in progress</span><a class="more" href="#works" data-only="home">All projects →</a></div>
   <div class="flags" id="wf" data-only="works"></div>
   <ul class="ls" id="wl"></ul>
 </div></section>
@@ -234,14 +234,14 @@ footer a{color:var(--mute);text-decoration:none}footer a:hover{color:var(--ink)}
 <script>
 {
 const PROJECTS=[
- {id:'swarmguard',title:'SwarmGuard',sub:'Decentralised intrusion detection: small agents vote on anomalies, like starlings turning together.',year:2026,tags:['defense','experimental'],on:true,art:'field',link:'https://github.com/',seed:3,
-  body:'<p>No single node sees everything, so no single compromise blinds the system. Each agent scores local traffic, gossips a compressed summary to its neighbours, and a host is flagged only when a quorum agrees.</p><h2>status</h2><p>Running on a lab testbed of 200 virtual hosts. Next: a red-team exercise against coordinated evasion.</p>'},
- {id:'promptwall',title:'PromptWall',sub:'A harness that hides injected instructions in emails, pages and files, then counts how often agents obey.',year:2026,tags:['llm','tool'],on:true,art:'field',link:'https://github.com/',seed:7,
-  body:'<p>Agents now read untrusted content while holding real permissions. PromptWall turns anecdotes into repeatable numbers.</p><blockquote>Every document an agent reads is a message from a stranger.</blockquote>'},
- {id:'ghostweights',title:'Ghost Weights',sub:'Finds backdoors sleeping inside open-source model checkpoints.',year:2025,tags:['adversarial','research'],on:false,art:'field',link:'https://github.com/',seed:11,
-  body:'<p>Probes activations with synthesised inputs and hunts for dormant, sharply-tuned neurons that only wake for a trigger.</p>'},
- {id:'phosphor',title:'Phosphor',sub:'Honeypot traffic rendered as a living organism: each attacker is a cell.',year:2025,tags:['art','experimental'],on:false,art:'field',link:'https://github.com/',seed:5,
-  body:'<p>Half science, half art piece. Cells grow, divide or die depending on how their source IP behaves.</p>'}
+ {id:'next-hop',title:'Next Hop',sub:'When an AI assistant helps a threat hunter, who should decide which piece of evidence to check next?',year:2026,status:'Under review',tags:['threat hunting','human-AI'],on:true,art:'field',seed:7,
+  body:'<p>Threat hunting is a chain of small decisions: which log, host or alert to look at next. AI assistants can now propose those next steps, which raises a design question that is easy to skip: how much of that choice should be handed to the machine?</p><p>This project studies different ways of sharing evidence selection between analysts and AI, and what each does to the quality of an investigation and to the analyst\'s sense of control.</p><h2>status</h2><p>Paper submitted and under review.</p>'},
+ {id:'civic-circuit',title:'Civic Circuit',sub:'Turning public-sector policy into concrete AI system architecture for digital government services.',year:2026,status:'Under review',tags:['governance','public sector'],on:true,art:'field',seed:3,
+  body:'<p>Governments publish principles for responsible AI, but engineers building public digital services need something they can actually implement. There is a gap between a policy sentence and a system diagram.</p><p>This project develops a structured way to translate policy requirements into architectural components and controls for AI-enabled public services.</p><h2>status</h2><p>Paper submitted and under review.</p>'},
+ {id:'override',title:'Override',sub:'What happens when the rules governing an AI agent pull in different directions?',year:2026,status:'Internal review',tags:['agents','governance'],on:true,art:'field',seed:11,
+  body:'<p>Autonomous agents are being given permissions, limits and exception rules all at once. Those controls are usually designed one at a time, and they can conflict: a narrowly scoped permission may clash with a broad exception policy, leaving the agent, and its operators, unsure what should win.</p><p>This project examines how the granularity of an agent\'s authority interacts with its exception policies, and how to design controls that hold together.</p><h2>status</h2><p>Manuscript in internal review, being developed for a journal.</p>'},
+ {id:'mirage',title:'Mirage',sub:'Agents learn from feedback. What if some of that feedback is designed to mislead?',year:2026,status:'Internal review',tags:['agents','adversarial ML'],on:true,art:'field',seed:5,
+  body:'<p>Agentic systems improve by learning from signals about how well they did. An adversary who can shape those signals can teach an agent the wrong lesson without ever touching its code.</p><p>This project explores how agents can weigh feedback by how credible its source is, so that deceptive signals carry less influence over what the agent learns.</p><h2>status</h2><p>Manuscript in internal review.</p>'}
 ];
 const RESEARCH=[
  {id:'detox',art:'detox',kw:['responsible AI','toxicity detection','text detoxification','design science research','organizational communication','language models'],
@@ -368,7 +368,7 @@ function works(lim){
   const tags=['all',...new Set(PROJECTS.flatMap(p=>p.tags))];
   $('#wf').innerHTML=tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===filt}">${esc(t)}</button>`).join('');
   $('#wl').innerHTML=PROJECTS.filter(p=>filt==='all'||p.tags.includes(filt)).slice(0,lim||99).map(p=>
-   `<li><a href="#p-${p.id}"><span class="nm">${esc(p.title)}</span><span class="ds m">${esc(p.sub)}</span><span class="st ${p.on?'on':'off'}">${p.on?'Active':'Archived'}</span><span class="yr m">${p.year}</span></a></li>`).join('');
+   `<li><a href="#p-${p.id}"><span class="nm">${esc(p.title)}</span><span class="ds m">${esc(p.sub)}</span><span class="st ${p.on?'on':'off'}">${esc(p.status||(p.on?'Active':'Archived'))}</span><span class="yr m">${p.year}</span></a></li>`).join('');
 }
 function research(lim){
   const n=RESEARCH.length;
@@ -383,12 +383,12 @@ function logs(lim){
 
 function detail(k,x){
   const back={p:['#works','Projects'],r:['#research','Research'],a:['#logs','Blog']}[k];
-  const side=k==='p'?[['year',x.year],['status',x.on?'active':'archived'],['tags',x.tags.join(', ')]]
+  const side=k==='p'?[['year',x.year],['status',x.status||(x.on?'active':'archived')],['tags',x.tags.join(', ')]]
     :k==='r'?[['year',x.when],['status',x.status],['venue',x.venue],['authors',x.authors]]:[['date',fmt(x.date)],['read',x.min+' min']];
   const flow=f=>`<div class="flow">${f.nodes.map(([t,d],i)=>`${i?'<span class="ar">→</span>':''}<div class="n"><b>${esc(t)}</b>${esc(d)}</div>`).join('')}</div><p class="figcap">${f.cap}</p>`;
   const prose=k==='r'?`<h2>abstract</h2><p class="abs">${esc(x.abs)}</p><h2>keywords</h2><ul class="kw">${x.kw.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><h2>figure</h2>${flow(x.fig)}`:x.body;
   const hint={detox:'move across it to detoxify the noise',merkle:'hover a leaf: the red hashes are all a verifier needs; the data stays hidden',twin:'drag the physical asset; its twin follows',prospect:'move along it: straight = money, curve = how it feels',whatif:'move to choose where the timeline branches',facade:'move across the facade to poison it',field:'move through it'}[x.art||'field'];
-  $('#dt').innerHTML=`<a class="crumb" href="${back[0]}">← Back to ${back[1]}</a><h1 data-scr>${esc(x.title)}</h1><p class="sub">${esc(x.sub)}</p><div class="artbox"><canvas id="art" aria-label="Interactive illustration" role="img"></canvas></div><p class="artcap">interactive · ${hint}</p><div class="db"><div><dl class="kv">${side.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${k==='p'?`<a class="go" href="${esc(x.link)}">View project →</a>`:''}${k==='r'?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${x.links.map(([t,u],i)=>`<a class="go${i?' ghost':''}" style="margin:0" href="${esc(u)}">${esc(t)} →</a>`).join('')}</div>`:''}</div><div class="prose">${prose}</div></div>`;
+  $('#dt').innerHTML=`<a class="crumb" href="${back[0]}">← Back to ${back[1]}</a><h1 data-scr>${esc(x.title)}</h1><p class="sub">${esc(x.sub)}</p><div class="artbox"><canvas id="art" aria-label="Interactive illustration" role="img"></canvas></div><p class="artcap">interactive · ${hint}</p><div class="db"><div><dl class="kv">${side.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${k==='p'&&x.link?`<a class="go" href="${esc(x.link)}">View project →</a>`:''}${k==='r'?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${x.links.map(([t,u],i)=>`<a class="go${i?' ghost':''}" style="margin:0" href="${esc(u)}">${esc(t)} →</a>`).join('')}</div>`:''}</div><div class="prose">${prose}</div></div>`;
   mountArt(x.art||'field',x.seed||3);
   return 'Home / '+back[1]+' / '+x.title;
 }

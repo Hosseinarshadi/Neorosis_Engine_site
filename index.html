@@ -403,6 +403,7 @@ function detail(k,x){
 const V=['home','works','research','logs','operator'];
 function route(){
   const h=location.hash.slice(1)||'home',m=h.match(/^([pra])-(.+)$/);
+  if(h==='home'&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
   document.querySelectorAll('.view').forEach(v=>v.hidden=true);
   document.querySelectorAll('.top nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
   if(m){const x={p:PROJECTS,r:RESEARCH,a:LOGS}[m[1]].find(i=>i.id===m[2]);

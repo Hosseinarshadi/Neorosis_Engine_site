@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Neosis Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Major+Mono+Display&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a researcher's machine-room log; dry, exact, a little uncanny
+   IDEA: the site is the operator console of the engine itself: files listed with ls, papers as transmissions, posts as log entries, a status bar at the bottom
+   PICTURE: a live ASCII engine core (wire sphere, solid heart, tilted ring) you can drag to spin; red glitches flicker through it
+   COLOUR and TYPE: black #000, white, grey, one red #ff3b30; Major Mono Display wordmark, Space Mono heads, JetBrains Mono text
+   LAYOUT: dictionary-entry hero beside the core; ls-style tables; key=value metadata; vim-like status line */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--bg2:#0c0c0c;--ink:#f4f4f4;--mute:#8a8a8a;--dim:#4a4a4a;--line:#1f1f1f;--red:#ff3b30;--rl:#ff8a80;--rf:rgba(255,59,48,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.7 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip;padding-bottom:40px}
+h1,h2,h3{font-family:"Space Mono","JetBrains Mono",monospace;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+a{color:inherit}::selection{background:var(--red);color:#fff}
+body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);background-size:22px 22px;background-attachment:fixed}
+:focus-visible{outline:1px dashed var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.m{color:var(--mute)}.r{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px 22px;min-height:56px;flex-wrap:wrap}
+.mark{font:400 17px "Major Mono Display",monospace;text-decoration:none;margin-right:auto;letter-spacing:.02em}
+.mark b{font-weight:400;color:var(--red)}
+.top nav{display:flex;flex-wrap:wrap}
+.top nav a{text-decoration:none;color:var(--mute);padding:10px 10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.top nav a kbd{font:inherit;font-size:11px;color:var(--dim);border:1px solid var(--line);padding:0 5px}
+.top nav a:hover{color:var(--rl)}.top nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+.top nav a[aria-current] kbd{color:#000;background:var(--ink);border-color:var(--ink)}
+.sw{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);cursor:pointer;min-height:44px;padding:0 4px}
+.sw:hover{color:var(--ink)}
+</style>
+<header class="top"><div class="wrap">
+  <a class="mark" href="#home">neosis<b>/</b>engine</a>
+  <nav aria-label="Main">
+    <a href="#home">Home</a><a href="#works">Projects</a><a href="#research">Research</a><a href="#logs">Blog</a><a href="#operator">About</a>
+  </nav>
+  <button class="sw" id="pz" type="button" aria-pressed="false">[ core: spinning ]</button>
+</div></header>
+
+<main id="main">
+
+<style>
+.tex{position:relative;isolation:isolate}
+.tex::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(circle at 74% 50%,rgba(255,59,48,.10),transparent 38%),
+  repeating-radial-gradient(circle at 74% 50%,transparent 0 46px,rgba(255,255,255,.055) 46px 47px),
+  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/100% 88px,
+  linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/88px 100%;
+ -webkit-mask:radial-gradient(ellipse at 60% 50%,#000 30%,transparent 78%);mask:radial-gradient(ellipse at 60% 50%,#000 30%,transparent 78%)}
+.tex::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px)}
+.hud{position:absolute;font-size:11px;color:var(--rl);opacity:.65;letter-spacing:.04em;pointer-events:none}
+.hud.tl{top:18px;left:max(4vw,16px)}.hud.tr{top:18px;right:max(4vw,16px);text-align:right}.hud.bl{bottom:14px;left:max(4vw,16px)}.hud.br{bottom:14px;right:max(4vw,16px);text-align:right}
+.tick{position:absolute;width:18px;height:18px;border-color:rgba(255,59,48,.55);border-style:solid;pointer-events:none}
+.tick.a{top:10px;left:10px;border-width:1px 0 0 1px}.tick.b{top:10px;right:10px;border-width:1px 1px 0 0}.tick.c{bottom:10px;left:10px;border-width:0 0 1px 1px}.tick.d{bottom:10px;right:10px;border-width:0 1px 1px 0}
+@media(max-width:600px){.hud.tr,.hud.br{display:none}}
+@media(max-width:760px){.tex::before{background-position:0 0;background:radial-gradient(circle at 50% 24%,rgba(255,59,48,.10),transparent 40%),repeating-radial-gradient(circle at 50% 24%,transparent 0 40px,rgba(255,255,255,.055) 40px 41px),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/100% 88px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/88px 100%}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:min(80vh,700px);padding-block:clamp(32px,6vw,72px)}
+.word{font:400 clamp(40px,7vw,92px)/.95 "Major Mono Display",monospace;margin:0 0 22px;letter-spacing:-.02em}
+.dict{border-left:1px solid var(--dim);padding-left:18px;max-width:52ch}
+.dict .pr{color:var(--mute)}
+.dict ol{margin:10px 0 0;padding-left:1.6em}
+.dict li{margin:6px 0}
+.dict li::marker{color:var(--mute)}
+.hints{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:26px;font-size:13px;color:var(--mute)}
+.hints{gap:12px}.hints .go{margin:0}.go.ghost{background:none;color:var(--rl);border:1px solid color-mix(in srgb,var(--red) 55%,transparent)}.go.ghost:hover{border-color:var(--red);background:var(--rf);color:#fff}
+.core{position:relative;aspect-ratio:1/1;max-height:600px;width:100%;cursor:grab;touch-action:pan-y}
+.core:active{cursor:grabbing}
+.core canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:0;bottom:-4px;font-size:12px;color:var(--rl);opacity:.7}
+.note{font-size:12px;color:var(--dim);margin-top:14px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.core{max-height:380px;order:-1}}
+</style>
+<section id="v-home" class="view tex"><span class="tick a"></span><span class="tick b"></span><span class="tick c"></span><span class="tick d"></span><span class="hud tl">NE-01 · CORE TELEMETRY</span><span class="hud tr">43.77°N 79.50°W<br><span id="hudt"></span></span><span class="hud bl">signal ▮▮▮▮▯ · noise floor −92 dB</span><span class="hud br">status: listening</span><div class="wrap hero">
+  <div>
+    <h1 class="word" data-scr>neosis</h1>
+    <div class="dict">
+      <div><b>neo·sis</b> <span class="pr">/niˈoʊ.sɪs/ · noun</span></div>
+      <ol>
+        <li>The moment a system begins doing things nobody wrote.</li>
+        <li>A working log on AI security, threat hunting and autonomous agents, kept by Hossein Arshadi.</li>
+      </ol>
+      <div class="m">see also: <span class="r">emergence</span>, zero-day, ghost in the weights</div>
+    </div>
+    <div class="hints"><a class="go" href="#works" style="border:0">Browse projects →</a><a class="go ghost" href="#logs">Read the blog</a></div>
+    <p class="note">Sample content throughout. Swap in your own in the page's data lists.</p>
+  </div>
+  <div class="core" id="core" aria-label="Rotating ASCII engine core, drag to spin" role="img"><canvas id="cv"></canvas><span class="cap">drag to spin</span></div>
+</div></section>
+
+<style>
+.band{padding:clamp(36px,5vw,72px) 0;border-top:1px solid var(--line)}
+.sh{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin-bottom:22px}
+.sh h2{font-size:clamp(26px,3.4vw,40px)}
+.sh .cmd{color:var(--mute);font-size:13px}
+.sh .more{margin-left:auto;color:var(--rl);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--red) 45%,transparent)}.sh .more:hover{color:#fff;border-color:var(--red)}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 18px}
+.flags button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);min-height:38px;padding:0 10px;cursor:pointer}
+.flags button[aria-pressed=true]{color:#fff;background:var(--red);border-color:var(--red)}.flags button:hover{color:var(--rl)}
+.ls{list-style:none;margin:0;padding:0;border-top:1px dashed var(--dim)}
+.ls a{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7em 4em;gap:16px;padding:14px 6px;border-bottom:1px dashed var(--line);text-decoration:none;align-items:baseline}
+.ls a:hover{background:var(--bg2)}
+.ls a:hover .nm{color:var(--rl)}
+.ls .nm{font-weight:700;font-size:16px}
+.ls .st{white-space:nowrap}
+.ls .st.on::before{content:"● ";color:var(--red)}
+.ls .st.off::before{content:"○ ";color:var(--mute)}
+@media(max-width:760px){.ls a{grid-template-columns:minmax(0,1fr) auto}.ls .nm{grid-column:1;grid-row:1}.ls .yr{grid-column:2;grid-row:1;text-align:right}.ls .ds{grid-column:1/-1;grid-row:2}.ls .st{grid-column:1/-1;grid-row:3;font-size:13px}}
+.tx{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+.tx a{display:grid;grid-template-columns:7em minmax(0,1fr);gap:18px;padding:20px;background:#000;text-decoration:none}
+.tx a:hover{background:var(--bg2)}.tx a:hover h3{color:var(--rl)}
+.tx .id{font-size:13px}
+.tx h3{font-size:19px}
+.tx p{margin:6px 0 0;color:var(--mute)}
+.tx .v{font-size:12px;color:var(--dim);margin-top:8px}
+@media(max-width:600px){.tx a{grid-template-columns:minmax(0,1fr);gap:6px}}
+.grep{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:0 12px;margin-bottom:18px;max-width:480px}
+.grep span{color:var(--mute);white-space:nowrap}
+.grep input{flex:1;font:inherit;font-size:16px;background:none;border:0;color:var(--ink);min-height:46px;outline:none}
+.logs{list-style:none;margin:0;padding:0}
+.logs a{display:grid;grid-template-columns:7em minmax(0,1fr) 6em;gap:18px;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;align-items:baseline}
+.logs a:hover h3{color:var(--rl)}
+.logs .n{color:var(--mute);font-size:13px;white-space:nowrap}
+.logs h3{font-size:19px}
+.logs p{margin:4px 0 0;color:var(--mute)}
+.logs .rt{color:var(--dim);font-size:13px;text-align:right;white-space:nowrap}
+@media(max-width:600px){.logs a{grid-template-columns:minmax(0,1fr)}.logs .rt{text-align:left}}
+</style>
+<section id="v-works" class="view band"><div class="wrap">
+  <div class="sh"><h2 data-scr>Projects</h2><span class="cmd">Things I've built and experiments in progress</span><a class="more" href="#works" data-only="home">All projects →</a></div>
+  <div class="flags" id="wf" data-only="works"></div>
+  <ul class="ls" id="wl"></ul>
+</div></section>
+
+<section id="v-research" class="view band"><div class="wrap">
+  <div class="sh"><h2 data-scr>Research</h2><span class="cmd">Published and accepted papers</span><a class="more" href="#research" data-only="home">All research →</a></div>
+  <ul class="tx" id="rl"></ul>
+</div></section>
+
+<section id="v-logs" class="view band"><div class="wrap">
+  <div class="sh"><h2 data-scr>Blog</h2><span class="cmd">Articles about technology, newest first</span><a class="more" href="#logs" data-only="home">All posts →</a></div>
+  <label class="grep" data-only="logs"><span>Search</span><input id="q" type="search" autocomplete="off" placeholder="Type to filter posts" aria-label="Search posts"></label>
+  <ul class="logs" id="al"></ul>
+  <p id="none" class="m" hidden>No posts match that search.</p>
+</div></section>
+
+<style>
+.op{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.op p{max-width:62ch;margin:0 0 14px}
+.kv{margin:0;border:1px solid var(--line);padding:18px 20px}
+.kv div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:5px 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.kv a{text-decoration:none;border-bottom:1px solid var(--dim)}
+@media(max-width:760px){.op{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-operator" class="view band"><div class="wrap">
+  <div class="sh"><h2 data-scr>About</h2><span class="cmd">Who's behind this</span></div>
+  <div class="op">
+    <div>
+      <p>I'm Hossein Arshadi, a researcher at the Schulich School of Business, York University, in Toronto. I work where AI meets cybersecurity: AI-assisted threat hunting, governance for autonomous agents, responsible AI, and the cryptography and incentives behind blockchains.</p>
+      <p>Neosis Engine is where that work lives. Papers are posted as they're published, projects are built in the open, and the blog is where I think out loud about technology.</p>
+    </div>
+    <dl class="kv">
+      <div><dt>name</dt><dd>Hossein Arshadi</dd></div>
+      <div><dt>focus</dt><dd>AI security · threat hunting · agentic AI governance · responsible AI · blockchain</dd></div>
+      <div><dt>based</dt><dd>Schulich School of Business, York University · Toronto</dd></div>
+      <div><dt>email</dt><dd class="m">add your email</dd></div>
+      <div><dt>links</dt><dd><a href="https://scholar.google.ca/citations?user=fkGFo_oAAAAJ&amp;hl=en">google scholar</a> · <a href="https://www.researchgate.net/profile/Hossein-Arshadi-5">researchgate</a></dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<style>
+.det{padding-block:clamp(32px,5vw,64px)}
+.crumb{color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.crumb:hover{color:var(--ink)}
+.det h1{font-size:clamp(36px,6vw,68px);margin-top:10px}
+.det .sub{color:var(--mute);font-size:16px;margin:14px 0 0;max-width:62ch}
+.artbox{position:relative;margin:30px 0 8px;border:1px solid var(--line);height:clamp(260px,38vw,380px);background:#000}
+.artbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.artcap{font-size:12px;color:var(--dim);margin-bottom:30px}
+.abs{font-size:15.5px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.kw li{border:1px solid color-mix(in srgb,var(--red) 40%,transparent);color:var(--rl);background:var(--rf);padding:2px 10px;font-size:13px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5em),1fr));gap:10px;margin-top:6px;counter-reset:st}
+.flow .n{position:relative;border:1px solid var(--line);border-top:2px solid var(--red);padding:12px 14px 14px;background:var(--bg2);font-size:13px;line-height:1.55;color:var(--mute);overflow-wrap:break-word;min-width:0}
+.flow .n b{display:block;color:var(--ink);font-size:14px;margin-bottom:6px;padding-right:1.4em}
+.flow .n:not(:last-child)::after{content:"→";position:absolute;top:10px;right:10px;color:var(--rl)}
+.flow .ar{display:none}
+.figcap{font-size:12.5px;color:var(--mute);margin-top:10px}
+.figcap .r{color:var(--red)}
+@media(max-width:600px){.flow .n:not(:last-child)::after{content:"↓"}}
+.db .kv div{grid-template-columns:minmax(0,1fr);gap:0;padding:6px 0}
+.db{display:grid;grid-template-columns:18em minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.prose{font-size:15.5px;max-width:70ch}
+.prose h2{font-size:22px;margin:34px 0 10px}.prose h2::before{content:"## "}
+.prose code{background:var(--bg2);border:1px solid var(--line);padding:0 5px;overflow-wrap:anywhere}
+.prose blockquote{margin:22px 0;padding:2px 0 2px 16px;border-left:2px solid var(--red);color:var(--ink)}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;background:var(--ink);color:#000;text-decoration:none;font-weight:700}
+.go:hover{background:var(--red);color:#fff}
+.prose h2::before{color:var(--red)}
+.prose,.kv dd,.tx,.ls,.logs{overflow-wrap:anywhere}
+@media(max-width:760px){.db{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-detail" class="view" hidden><div class="wrap det" id="dt"></div></section>
+
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;font-size:12px;background:#0c0c0c;border-top:1px solid var(--line);height:30px;align-items:stretch;white-space:nowrap;overflow:hidden}
+.bar>span{display:flex;align-items:center;padding:0 12px;border-right:1px solid var(--line)}
+.bar .mo{background:var(--red);color:#fff;font-weight:700}
+.bar .fl{flex:1;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.bar .ck{border-right:0;border-left:1px solid var(--line)}
+@media(max-width:600px){.bar .cnt,.bar .hk{display:none}}
+footer{border-top:1px solid var(--line);padding:26px 0 18px;color:var(--dim);font-size:12px}
+footer a{color:var(--mute);text-decoration:none}footer a:hover{color:var(--ink)}footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<footer><div class="wrap"><span>© <span id="yr"></span> neosis engine. built by hand, one file, no tracking.</span><span><a href="#works">Projects</a> · <a href="#research">Research</a> · <a href="#logs">Blog</a> · <a href="#operator">About</a></span></div></footer>
+<div class="bar" aria-hidden="true"><span class="mo">NEOSIS</span><span class="fl" id="bp">~/</span><span class="cnt" id="bc"></span><span class="hk">tip: press / to search the blog</span><span class="ck" id="ck"></span></div>
+
+<script>
+{
+const PROJECTS=[
+ {id:'swarmguard',title:'SwarmGuard',sub:'Decentralised intrusion detection: small agents vote on anomalies, like starlings turning together.',year:2026,tags:['defense','experimental'],on:true,art:'field',link:'https://github.com/',seed:3,
+  body:'<p>No single node sees everything, so no single compromise blinds the system. Each agent scores local traffic, gossips a compressed summary to its neighbours, and a host is flagged only when a quorum agrees.</p><h2>status</h2><p>Running on a lab testbed of 200 virtual hosts. Next: a red-team exercise against coordinated evasion.</p>'},
+ {id:'promptwall',title:'PromptWall',sub:'A harness that hides injected instructions in emails, pages and files, then counts how often agents obey.',year:2026,tags:['llm','tool'],on:true,art:'field',link:'https://github.com/',seed:7,
+  body:'<p>Agents now read untrusted content while holding real permissions. PromptWall turns anecdotes into repeatable numbers.</p><blockquote>Every document an agent reads is a message from a stranger.</blockquote>'},
+ {id:'ghostweights',title:'Ghost Weights',sub:'Finds backdoors sleeping inside open-source model checkpoints.',year:2025,tags:['adversarial','research'],on:false,art:'field',link:'https://github.com/',seed:11,
+  body:'<p>Probes activations with synthesised inputs and hunts for dormant, sharply-tuned neurons that only wake for a trigger.</p>'},
+ {id:'phosphor',title:'Phosphor',sub:'Honeypot traffic rendered as a living organism: each attacker is a cell.',year:2025,tags:['art','experimental'],on:false,art:'field',link:'https://github.com/',seed:5,
+  body:'<p>Half science, half art piece. Cells grow, divide or die depending on how their source IP behaves.</p>'}
+];
+const RESEARCH=[
+ {id:'detox',art:'detox',kw:['responsible AI','toxicity detection','text detoxification','design science research','organizational communication','language models'],
+  abs:'Toxic language in digital workplaces, from pejoratives to sarcasm and condescension, erodes collaboration, yet most moderation tools simply delete or block the offending message. Following a design science research approach, we build and evaluate an AI artifact that detects toxic organizational messages with fine-tuned classifiers (DistilBERT and DistilRoBERTa) and rewrites them with a generative model (mT0-XL-Detox-ORPO) into non-offensive paraphrases that keep the original meaning. The artifact reaches high detection accuracy with strong meaning preservation. We contribute design principles for responsible AI moderation that rewrites rather than removes.',
+  fig:{nodes:[['Message in','A workplace message is posted'],['Detect','DistilBERT and DistilRoBERTa classifiers flag toxicity'],['Decide','Clean messages pass; toxic ones go to rewriting'],['Rewrite','mT0-XL-Detox-ORPO produces a non-offensive paraphrase'],['Check','Meaning is preserved, tone is fixed']],cap:'The detoxification pipeline, redrawn from the paper.'},when:'2027',status:'Accepted',title:'Detoxifying Toxic Communication: A Design Science Approach to Responsible AI',sub:'A responsible-AI pipeline that detects toxic workplace messages and rewrites them while keeping their meaning.',venue:'HICSS-60 · Hawaii International Conference on System Sciences',authors:'Hossein Arshadi, Henry M. Kim, Hjalmar Turesson, S. Arham Noman, A. Setia',
+  links:[['Read (arXiv)','https://arxiv.org/abs/2609.00361']],
+  body:''},
+ {id:'oreproof',art:'merkle',kw:['zero-knowledge proofs','supply-chain provenance','critical minerals','selective disclosure','verifiable credentials','blockchain'],
+  abs:'Regulators increasingly demand verifiable provenance for critical minerals, while upstream actors resist disclosing supplier identities, assay data and prices. OreProof is a prototype traceability platform, instantiated for gold, that resolves this tension. It combines a hybrid on-chain/off-chain data model, Groth16 zero-knowledge proofs for selective disclosure, Merkle-batched anchoring and UNTP-aligned verifiable credentials on a public zkEVM testnet. Compared with a transparent baseline, directly inferable confidential attributes fell from three of four categories to none under the defined attacker model, and batched anchoring substantially raised throughput. We propose four design principles for credentialing and selective disclosure in commodity supply chains, among them to prove over committed data rather than expose it.',
+  fig:{nodes:[['Commit','Supplier, assay and price data stay off-chain as commitments'],['Prove','Groth16 proofs show provenance and conformity claims'],['Batch','Proofs are Merkle-batched and anchored on a zkEVM testnet'],['Credential','Claims are issued as UNTP-aligned verifiable credentials'],['Verify','Buyers and regulators check claims without seeing the data']],cap:'OreProof architecture, redrawn from the paper. Result: inferable confidential attributes went from <span class="r">3 of 4</span> categories to <b>0</b>.'},when:'2027',status:'Accepted',title:'OreProof: Verifiable Provenance with Limited Disclosure for Critical-Minerals Supply Chains Using Zero-Knowledge Proofs',sub:'Proving where minerals came from, without exposing the sensitive data behind the claim.',venue:'HICSS-60 · Hawaii International Conference on System Sciences',authors:'Hossein Arshadi, Oleksandr Hrabar, Henry M. Kim, Chien-Chih Joseph Chen, Ali Vazirizadeh, Hjalmar Turesson',
+  links:[['Read (arXiv)','https://arxiv.org/abs/2609.00340']],
+  body:''},
+ {id:'digital-twins',art:'twin',kw:['digital twins','scope evolution','Internet of Things','artificial intelligence','implementation framework','cyber-physical systems'],
+  abs:'Digital twins are moving from passive virtual representations to closed-loop systems that continuously synchronize with physical assets and drive real-time decisions. Drawing on a 30-year synthesis of the field, this study defines levels of digital twin scope, each anchored in a technology milestone: web systems, geographic information systems, the Internet of Things, artificial intelligence and immersive environments. Together these raise the interactivity, intelligence and integration capacity of twin systems. The study introduces a layered implementation framework that links enabling technologies to functional capabilities across the digital twin life cycle, giving practitioners a path to more functional and future-ready twins.',
+  fig:{nodes:[['Web systems','Shared, browsable representations'],['GIS','Spatial context and location'],['IoT','Live sensor data from the asset'],['AI','Prediction and decision support'],['Immersive','Interactive, closed-loop environments']],cap:'Technology milestones that anchor each level of digital twin scope, redrawn from the paper.'},when:'2026',status:'Published',title:'How to Develop More Functional and Future-Ready Digital Twins: Towards a Framework for Digital Twin Scope Evolution',sub:'A layered framework for how digital twins grow from passive models into closed-loop systems.',venue:'Information System Student Research Journal · Vol. 3(1), pp. 1–14',authors:'Hossein Arshadi, Henry M. Kim',
+  links:[['Find the paper','https://scholar.google.com/scholar?q=%22How+to+Develop+More+Functional+and+Future-Ready+Digital+Twins%22']],
+  body:''},
+ {id:'ethereum',art:'prospect',kw:['Ethereum','proof-of-stake','incentive mechanism','prospect theory','MEV','behavioral economics','crypto-economics'],
+  abs:'This study asks whether Ethereum\'s proof-of-stake incentives, which make economic sense on paper, also feel attractive to real validators who may be loss-averse and sensitive to risk. We take a canonical Eth2 slot-level model of rewards, penalties, costs and proposer-conditional maximal extractable value (MEV) and overlay a prospect-theoretic valuation capturing reference dependence, loss aversion, diminishing sensitivity and probability weighting. Separating the money edge from the felt edge reveals cases where cooperation pays in expectation yet still feels unattractive, especially when penalties are salient or MEV is volatile. The resulting Prospect-Theoretic Incentive Mechanism can guide how protocol parameters are tuned.',
+  fig:{nodes:[['Slot model','Rewards, penalties, costs and MEV per slot'],['Prospect lens','Reference point, loss aversion, probability weighting'],['Money edge','What cooperation pays in expectation'],['Felt edge','What it feels like to a loss-averse validator'],['Tuning','Parameters that close the gap']],cap:'How the paper builds the Prospect-Theoretic Incentive Mechanism, redrawn. Keywords are the journal\'s official list.'},when:'Dec 2025',status:'Published',title:'When Incentives Feel Different: A Prospect-Theoretic Approach to Ethereum\'s Incentive Mechanism',sub:'Do Ethereum\'s proof-of-stake rewards still look attractive to validators who fear losses?',venue:'Electronics (MDPI) · Vol. 14(24), Article 4916',authors:'Hossein Arshadi, Henry M. Kim',
+  links:[['Read (MDPI)','https://www.mdpi.com/2079-9292/14/24/4916'],['DOI','https://doi.org/10.3390/electronics14244916']],
+  body:''},
+ {id:'what-if',art:'whatif',kw:['counterfactual reasoning','large language models','ontology','threat detection','explainable AI','TOVE'],
+  abs:'AI-based security systems often work as black boxes, flagging threats without causal explanation or scenario reasoning. We propose combining counterfactual reasoning with large language models through a structured what-if ontology. Grounded in the TOVE ontology engineering methodology and formalized in OWL and SWRL, the ontology captures key cybersecurity entities, causal relations and counterfactual conditions, giving LLMs a semantic backbone to simulate hypothetical attack scenarios and assess alternative outcomes. We evaluate the framework on detection accuracy, narrative quality and reasoning robustness. The result is a proactive, explainable and extensible model for anticipating cyber threats and guiding defensive strategy.',
+  fig:{nodes:[['Ontology','TOVE method; entities, causes and counterfactual conditions in OWL/SWRL'],['What-if','The LLM simulates hypothetical attack scenarios'],['Analysis','Threats detected with a causal explanation'],['Evaluation','Detection accuracy, narrative quality, reasoning robustness']],cap:'The what-if framework, redrawn from the paper.'},when:'Aug 2025',status:'Published',title:'Enhancing Cybersecurity Threat Detection with Counterfactual Reasoning: A \'What-If\' Ontology Approach Using Large Language Models',sub:'Teaching LLMs to reason about hypothetical attacks through a structured "what-if" ontology.',venue:'AMCIS 2025 · Montréal, Canada',authors:'Hossein Arshadi Soufiani, Henry M. Kim',
+  links:[['Read (AIS eLibrary)','https://aisel.aisnet.org/amcis2025/sig_odis/sig_odis/14'],['PDF','https://aisel.aisnet.org/cgi/viewcontent.cgi?article=1443&context=amcis2025']],
+  body:''}
+];
+const LOGS=[
+ {id:'keys',date:'2026-11-28',title:'Giving an AI agent your keys',sub:'Threat modelling when the user is a language model with shell access.',min:9,
+  body:'<p>For decades the attacker and the user were different people. Agents collapse that line: the system doing your work can be talked into working for someone else.</p><h2>three new questions</h2><p>Who can write text the agent will read? What can it do without asking? Who notices when it does something odd?</p><p>Write your article here. Each entry in the <code>LOGS</code> list is one post.</p>'},
+ {id:'starlings',date:'2026-09-03',title:'What starlings know about network defence',sub:'Murmurations, local rules, and why leaderless detection is hard to blind.',min:6,
+  body:'<p>A murmuration has no leader. Each bird watches about seven neighbours, and the flock still turns as one when a falcon dives.</p>'},
+ {id:'redteam',date:'2026-06-17',title:'48 hours red-teaming my own model',sub:'A field log of jailbreak attempts, sorted by root cause.',min:12,
+  body:'<p>What worked, what didn\'t, and what I patched afterwards.</p>'},
+ {id:'reading',date:'2026-02-08',title:'A reading list for AI security',sub:'Twenty papers to get from zero to useful.',min:5,
+  body:'<p>Threat models first, then adversarial examples, poisoning, and the agent era.</p>'}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'})};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* text decode effect */
+const G='!<>-_\\/[]{}=+*^?#01';
+function scramble(el){
+  if(reduce||!el)return;const t=el.dataset.t||(el.dataset.t=el.textContent);let f=0;const sp=Math.max(.5,t.length/45);
+  const run=()=>{f++;el.textContent=[...t].map((c,i)=>c===' '||i<f*sp?c:G[(Math.random()*G.length)|0]).join('');if(f*sp<t.length)requestAnimationFrame(run);else el.textContent=t};run();
+}
+
+/* per-paper interactive ascii art */
+let artStop=null;
+const RC='#f4f4f4',RR='#ff3b30';
+function mountArt(name,seed){
+  if(artStop)artStop();
+  const cv=$('#art');if(!cv)return;const ctx=cv.getContext('2d'),fn=ARTS[name]||ARTS.field;
+  let W=0,H=0,cw=7,chh=13,on=true,t=0,drag=null;
+  const S={cols:0,rows:0,mx:-1,my:-1,rx:0,ry:0,seed,st:{}};
+  S.put=(c,r,ch,a=1,red=false)=>{c|=0;r|=0;if(c<0||r<0||c>=S.cols||r>=S.rows)return;ctx.globalAlpha=a;ctx.fillStyle=red?RR:RC;ctx.fillText(ch,c*cw,r*chh)};
+  S.text=(c,r,str,a=1,red=false)=>{for(let i=0;i<str.length;i++)if(str[i]!==' ')S.put(c+i,r,str[i],a,red)};
+  const size=()=>{const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=b.width;H=b.height;if(!W)return;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);const fs=W<520?9:11;ctx.font=fs+'px "JetBrains Mono",monospace';ctx.textBaseline='top';cw=ctx.measureText('M').width;chh=fs*1.25;S.cols=Math.floor(W/cw);S.rows=Math.floor(H/chh);S.st={};draw()};
+  const draw=()=>{if(!S.cols)return;ctx.clearRect(0,0,W,H);fn(t,S);ctx.globalAlpha=1};
+  const ra=new ResizeObserver(size);ra.observe(cv);
+  cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();S.mx=(e.clientX-b.left)/cw;S.my=(e.clientY-b.top)/chh;if(drag){S.ry+=(e.clientX-drag.x)*.012;S.rx+=(e.clientY-drag.y)*.012;drag={x:e.clientX,y:e.clientY}}if(paused)draw()});
+  cv.addEventListener('pointerleave',()=>{S.mx=S.my=-1;if(paused)draw()});
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const loop=()=>{if(!on)return;if(!paused){t++;draw()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  artStop=()=>{on=false;ra.disconnect();artStop=null};
+}
+const rot=(x,y,z,A,B)=>{const y1=y*Math.cos(A)-z*Math.sin(A),z1=y*Math.sin(A)+z*Math.cos(A);return[x*Math.cos(B)+z1*Math.sin(B),y1,-x*Math.sin(B)+z1*Math.cos(B)]};
+const LUM='.,-~:;=!*#$@';
+const ARTS={
+ field(t,S){const cs=' .:-=+*#';for(let r=0;r<S.rows;r++)for(let c=0;c<S.cols;c++){let v=Math.sin(c*.12+t*.02+S.seed)+Math.sin(r*.35-t*.015)+Math.sin((c+r)*.05+S.seed*2);
+   if(S.mx>=0){const d=Math.hypot((c-S.mx)*.5,r-S.my);v+=2.2*Math.cos(d*.7-t*.15)*Math.exp(-d*.09)}
+   const i=Math.max(0,Math.min(cs.length-1,((v+5)/10*cs.length)|0));if(i)S.put(c,r,cs[i],.25+i/12)}},
+ detox(t,S){const N=S.cols*S.rows,st=S.st;if(!st.h)st.h=new Float32Array(N);const msg='let us talk this through  ',bad='!#@$%&*?',
+   ax=(Math.sin(t*.011)*.45+.5)*S.cols,ay=(Math.cos(t*.017)*.4+.5)*S.rows,mx=S.mx>=0?S.mx:ax,my=S.mx>=0?S.my:ay;
+   for(let r=0;r<S.rows;r++)for(let c=0;c<S.cols;c++){const i=r*S.cols+c,d=Math.hypot((c-mx)*.5,r-my);if(d<4.5)st.h[i]=1;else st.h[i]*=.993;
+     if(st.h[i]>.35)S.put(c,r,msg[(c+r*5)%msg.length],.3+st.h[i]*.65);
+     else{const k=(c*31+r*17+(t>>2)*7)%11;if(k<5)S.put(c,r,bad[(k+c+r)%8],.18+k*.07,true)}}},
+ merkle(t,S){const D=S.cols<70?3:4,n=1<<D,step=Math.max(2,Math.floor((S.rows-4)/D)),top=1;
+   const leaf=S.mx>=0?Math.max(0,Math.min(n-1,Math.floor(S.mx/S.cols*n))):Math.floor(t/80)%n;
+   const X=(L,i)=>Math.round((i+.5)/(1<<L)*S.cols),Y=L=>top+L*step;const onP=(L,i)=>(leaf>>(D-L))===i,sib=(L,i)=>L>0&&((leaf>>(D-L))^1)===i;
+   for(let L=0;L<D;L++)for(let i=0;i<(1<<L);i++)for(const j of[2*i,2*i+1]){const x0=X(L,i),y0=Y(L)+1,x1=X(L+1,j),y1=Y(L+1)-1,m=Math.max(Math.abs(x1-x0),1),p=onP(L+1,j);
+     for(let s=1;s<m;s++){const c=x0+(x1-x0)*s/m,r=y0+(y1-y0)*s/m;if((s%2)||p)S.put(c,r,x1<x0?'/':'\\',p?.85:.15)}}
+   for(let L=0;L<=D;L++)for(let i=0;i<(1<<L);i++){const p=onP(L,i),h=sib(L,i);let lab=L===D?'[####]':L===0?'[ROOT]':p?'(*)':h?'(h)':'( )';
+     S.text(X(L,i)-(lab.length>>1),Y(L),lab,p||h?1:.3,h)}
+   S.text(2,S.rows-1,'data hidden · proof = red hashes · root verified',.45)},
+ twin(t,S){const st=S.st;if(st.a===undefined){st.a=0;st.b=0}const pa=S.rx+t*.007,pb=S.ry+t*.011;st.a+=(pa-st.a)*.04;st.b+=(pb-st.b)*.04;
+   const N=S.cols*S.rows,zb=new Float32Array(N),ch=new Array(N),R=Math.min(S.cols*.075,S.rows*.36),cy=S.rows*.45;
+   const P=(cx,x,y,z,A,B,glyph,nx,ny,nz)=>{const[x2,y2,z2]=rot(x,y,z,A,B),oz=1/(z2+3.6),c=Math.round(cx+x2*R*3.6*oz),r=Math.round(cy-y2*R*3.6*oz*.5);if(c<0||r<0||c>=S.cols||r>=S.rows)return;const i=r*S.cols+c;
+     if(oz>zb[i]){zb[i]=oz;if(glyph)ch[i]=glyph;else{const n=rot(nx,ny,nz,A,B),L=n[1]*.55-n[2]*.8+n[0]*.2;ch[i]=LUM[Math.max(0,Math.min(11,((L+.15)*10)|0))]}}};
+   const c1=S.cols*.27,c2=S.cols*.73;
+   for(const[f,sg]of[[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]])for(let u=-1;u<=1;u+=.07)for(let v=-1;v<=1;v+=.07){const q=[u,v,u];q[f]=sg;q[(f+1)%3]=u;q[(f+2)%3]=v;const nn=[0,0,0];nn[f]=sg;P(c1,q[0],q[1],q[2],pa,pb,null,nn[0],nn[1],nn[2])}
+   for(const a of[-1,1])for(const b of[-1,1])for(let s=-1;s<=1;s+=.04){P(c2,s,a,b,st.a,st.b,'+');P(c2,a,s,b,st.a,st.b,'+');P(c2,a,b,s,st.a,st.b,'+')}
+   for(let i=0;i<N;i++)if(ch[i])S.put(i%S.cols,(i/S.cols)|0,ch[i],ch[i]==='+'?.75:.9);
+   const r=Math.round(cy),x0=Math.round(c1+R*1.4),x1=Math.round(c2-R*1.4);for(let c=x0;c<x1;c++){const k=(c-x0-Math.floor(t*.4))%7;S.put(c,r,k===0?'>':'·',k===0?1:.35,k===0)}
+   S.text(Math.round(c1-7),S.rows-1,'physical asset',.55);S.text(Math.round(c2-6),S.rows-1,'digital twin',.55);
+   const lag=Math.abs(pa-st.a)+Math.abs(pb-st.b);S.text(Math.round((x0+x1)/2-4),r-2,lag>.05?'syncing':'in sync',.6,lag>.05)},
+ prospect(t,S){const lam=2.25,al=.88,v=x=>x>=0?Math.pow(x,al):-lam*Math.pow(-x,al);
+   const ox=Math.round(S.cols/2),top=1,bot=S.rows-3,ymax=1.15,ymin=-2.35,Y=y=>Math.round(top+(ymax-y)/(ymax-ymin)*(bot-top)),X=x=>Math.round(ox+x*(S.cols*.42)),oy=Y(0);
+   for(let c=0;c<S.cols;c++)S.put(c,oy,'-',.2);for(let r=top;r<=bot;r++)S.put(ox,r,'|',.2);S.put(ox,oy,'+',.6);
+   for(let c=X(-1);c<=X(1);c++){const x=(c-ox)/(S.cols*.42);S.put(c,Y(x),'.',.4);const vr=Y(v(x));S.put(c,vr,x<0?'#':'*',.95,x<0)}
+   const sx=S.mx>=0?Math.max(-1,Math.min(1,(S.mx-ox)/(S.cols*.42))):Math.sin(t*.012);
+   const c=X(sx);for(let r=Math.min(Y(sx),Y(v(sx)));r<=Math.max(Y(sx),Y(v(sx)));r++)S.put(c,r,':',.7,sx<0);S.put(c,Y(v(sx)),'@',1,sx<0);
+   const f=n=>(n>=0?'+':'')+n.toFixed(2);S.text(2,S.rows-1,`outcome ${f(sx)}  felt ${f(v(sx))}  ${sx<0?'losses hurt '+(v(sx)/sx).toFixed(1)+'x more':'gains feel smaller'}`,.85,sx<0);
+   S.text(X(.55)+2,Y(.55)+1,'money',.4);S.text(X(.62)-2,Y(v(.62))-1,'felt',.8);S.text(X(-.45),Y(-1.95),'loss aversion: losses weigh 2.25x',.75,true)},
+ whatif(t,S){const mid=Math.round(S.rows*.45),bx=Math.max(4,Math.min(S.cols-26,Math.round(S.mx>=0?S.mx:S.cols*(.3+.15*Math.sin(t*.01)))));
+   const pulse=Math.floor(t*.5)%S.cols;for(let c=0;c<S.cols;c++)S.put(c,mid,c===pulse?'>':'-',c===pulse?1:.55);
+   S.text(Math.max(0,bx-2),mid+1,'t0',.6);S.put(bx,mid,'+',1,true);
+   const B=[[-.5,'phishing succeeds'],[-.22,'patch delayed'],[.22,'lateral movement'],[.5,'alert ignored']];
+   for(const[k,lab]of B){let pr=mid;const L='what if: '+lab,end=S.cols-L.length-2,span=Math.max(1,end-bx),sc=(S.rows*.4)/Math.pow(span,.85);
+     for(let c=bx+1;c<end;c++){const r=Math.max(1,Math.min(S.rows-2,Math.round(mid+k*2*Math.pow(c-bx,.85)*sc)));S.put(c,r,r<pr?'/':r>pr?'\\':'-',.75,true);pr=r}
+     S.text(end+1,pr,L,.9)}
+   S.text(S.cols-9,mid+1,'observed',.6);S.text(2,S.rows-1,'one timeline observed · four counterfactuals reasoned about',.4)}
+};
+let filt='all';
+function works(lim){
+  const tags=['all',...new Set(PROJECTS.flatMap(p=>p.tags))];
+  $('#wf').innerHTML=tags.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${t===filt}">${esc(t)}</button>`).join('');
+  $('#wl').innerHTML=PROJECTS.filter(p=>filt==='all'||p.tags.includes(filt)).slice(0,lim||99).map(p=>
+   `<li><a href="#p-${p.id}"><span class="nm">${esc(p.title)}</span><span class="ds m">${esc(p.sub)}</span><span class="st ${p.on?'on':'off'}">${p.on?'Active':'Archived'}</span><span class="yr m">${p.year}</span></a></li>`).join('');
+}
+function research(lim){
+  const n=RESEARCH.length;
+  $('#rl').innerHTML=RESEARCH.slice(0,lim||99).map(r=>`<li><a href="#r-${r.id}"><span class="id m">${esc(r.when)}<br><span class="${r.status==='Accepted'?'r':''}">${esc(r.status)}</span></span><span><h3>${esc(r.title)}</h3><p>${esc(r.sub)}</p><div class="v">${esc(r.venue)}</div></span></a></li>`).join('');
+}
+function logs(lim){
+  const q=($('#q').value||'').toLowerCase(),n=LOGS.length;
+  const ls=LOGS.map((a,i)=>({...a,k:n-i})).filter(a=>!q||(a.title+' '+a.sub).toLowerCase().includes(q)).slice(0,lim||99);
+  $('#al').innerHTML=ls.map(a=>`<li><a href="#a-${a.id}"><span class="n">${fmt(a.date)}</span><span><h3>${esc(a.title)}</h3><p>${esc(a.sub)}</p></span><span class="rt">${a.min} min</span></a></li>`).join('');
+  $('#none').hidden=ls.length>0;
+}
+
+function detail(k,x){
+  const back={p:['#works','Projects'],r:['#research','Research'],a:['#logs','Blog']}[k];
+  const side=k==='p'?[['year',x.year],['status',x.on?'active':'archived'],['tags',x.tags.join(', ')]]
+    :k==='r'?[['year',x.when],['status',x.status],['venue',x.venue],['authors',x.authors]]:[['date',fmt(x.date)],['read',x.min+' min']];
+  const flow=f=>`<div class="flow">${f.nodes.map(([t,d],i)=>`${i?'<span class="ar">→</span>':''}<div class="n"><b>${esc(t)}</b>${esc(d)}</div>`).join('')}</div><p class="figcap">${f.cap}</p>`;
+  const prose=k==='r'?`<h2>abstract</h2><p class="abs">${esc(x.abs)}</p><h2>keywords</h2><ul class="kw">${x.kw.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><h2>figure</h2>${flow(x.fig)}`:x.body;
+  const hint={detox:'move across it to detoxify the noise',merkle:'hover a leaf: the red hashes are all a verifier needs; the data stays hidden',twin:'drag the physical asset; its twin follows',prospect:'move along it: straight = money, curve = how it feels',whatif:'move to choose where the timeline branches',field:'move through it'}[x.art||'field'];
+  $('#dt').innerHTML=`<a class="crumb" href="${back[0]}">← Back to ${back[1]}</a><h1 data-scr>${esc(x.title)}</h1><p class="sub">${esc(x.sub)}</p><div class="artbox"><canvas id="art" aria-label="Interactive illustration" role="img"></canvas></div><p class="artcap">interactive · ${hint}</p><div class="db"><div><dl class="kv">${side.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${k==='p'?`<a class="go" href="${esc(x.link)}">View project →</a>`:''}${k==='r'?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${x.links.map(([t,u],i)=>`<a class="go${i?' ghost':''}" style="margin:0" href="${esc(u)}">${esc(t)} →</a>`).join('')}</div>`:''}</div><div class="prose">${prose}</div></div>`;
+  mountArt(x.art||'field',x.seed||3);
+  return 'Home / '+back[1]+' / '+x.title;
+}
+
+const V=['home','works','research','logs','operator'];
+function route(){
+  const h=location.hash.slice(1)||'home',m=h.match(/^([pra])-(.+)$/);
+  document.querySelectorAll('.view').forEach(v=>v.hidden=true);
+  document.querySelectorAll('.top nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
+  if(m){const x={p:PROJECTS,r:RESEARCH,a:LOGS}[m[1]].find(i=>i.id===m[2]);
+    if(x){$('#bp').textContent=detail(m[1],x);$('#v-detail').hidden=false;document.title=x.title+' · Neosis Engine';scrollTo(0,0);scramble($('#dt h1'));return}}
+  if(artStop)artStop();
+  const v=V.includes(h)?h:'home',home=v==='home';
+  document.title='Neosis Engine';
+  document.querySelectorAll('[data-only]').forEach(e=>e.hidden=e.dataset.only!==v);
+  (home?V:[v]).forEach(k=>$('#v-'+k).hidden=false);
+  works(home?3:0);research(home?3:0);logs(home?3:0);
+  $('#bp').textContent=home?'Home':'Home / '+{works:'Projects',research:'Research',logs:'Blog',operator:'About'}[v];
+  if(!home){scrollTo(0,0);scramble($('#v-'+v+' h2'))}
+}
+$('#wf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt=b.dataset.t;works(0)}});
+$('#q').addEventListener('input',()=>logs(0));
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const map={'0':'home','1':'works','2':'research','3':'logs','4':'operator'};
+  if(map[e.key])location.hash=map[e.key];
+  if(e.key==='/'){e.preventDefault();location.hash='logs';setTimeout(()=>$('#q').focus(),30)}
+});
+$('#yr').textContent=new Date().getFullYear();
+$('#bc').textContent=`${PROJECTS.length} projects · ${RESEARCH.length} publications · ${LOGS.length} posts`;
+const clk=()=>{const tm=new Date().toLocaleTimeString('en-GB',{hour12:false});$('#ck').textContent=tm;$('#hudt').textContent='T '+tm};clk();const ckt=setInterval(clk,1000);
+
+/* ascii engine core */
+const cv=$('#cv'),cx=cv.getContext('2d'),box=$('#core');
+const CH='.,-~:;=!*#$@';
+let W=0,H=0,cw=7,chh=13,cols=0,rows=0,A=.6,B=0,vA=.004,vB=.011,paused=reduce,gl=null,drag=null;
+try{if(localStorage.getItem('ne-pause')==='1')paused=true}catch(e){}
+const pz=$('#pz');const setPz=()=>{pz.textContent=paused?'[ core: idle ]':'[ core: spinning ]';pz.setAttribute('aria-pressed',paused)};setPz();
+pz.addEventListener('click',()=>{paused=!paused;setPz();try{localStorage.setItem('ne-pause',paused?'1':'0')}catch(e){}if(!paused)requestAnimationFrame(tick)});
+function size(){const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;if(!W||!H)return;
+  cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);const fs=W<420?9:11;cx.font=fs+'px "JetBrains Mono",monospace';cx.textBaseline='top';
+  cw=cx.measureText('M').width;chh=fs*1.15;cols=Math.floor(W/cw);rows=Math.floor(H/chh);render()}
+const ro=new ResizeObserver(size);ro.observe(box);
+function render(){
+  if(!cols)return;
+  const N=cols*rows,zb=new Float32Array(N),lb=new Int8Array(N).fill(-1);
+  const cA=Math.cos(A),sA=Math.sin(A),cB=Math.cos(B),sB=Math.sin(B),K=5,S=Math.min(W,H)*.62;
+  const put=(x,y,z,nx,ny,nz)=>{
+    let y1=y*cA-z*sA,z1=y*sA+z*cA,x2=x*cB+z1*sB,z2=-x*sB+z1*cB;
+    let ny1=ny*cA-nz*sA,nz1=ny*sA+nz*cA,nx2=nx*cB+nz1*sB,nz2=-nx*sB+nz1*cB;
+    const oz=1/(z2+K),px=W/2+x2*S*oz,py=H/2-y1*S*oz,c=(px/cw)|0,r=(py/chh)|0;
+    if(c<0||r<0||c>=cols||r>=rows)return;const i=r*cols+c;
+    if(oz>zb[i]){zb[i]=oz;const L=ny1*.6-nz2*.75+nx2*.28;lb[i]=Math.max(0,Math.min(11,((L+.2)*9)|0))}};
+  for(let t=0;t<6.283;t+=.045){for(let k=1;k<8;k++){const p=k*.3927,s=Math.sin(p);put(s*Math.cos(t),Math.cos(p),s*Math.sin(t),s*Math.cos(t),Math.cos(p),s*Math.sin(t))}
+    for(let k=0;k<12;k++){const q=k*.5236;const s=Math.sin(t/2);put(s*Math.cos(q),Math.cos(t/2),s*Math.sin(q),s*Math.cos(q),Math.cos(t/2),s*Math.sin(q))}}
+  for(let p=0;p<3.1416;p+=.09)for(let t=0;t<6.283;t+=.09){const x=Math.sin(p)*Math.cos(t),y=Math.cos(p),z=Math.sin(p)*Math.sin(t);put(x*.42,y*.42,z*.42,x,y,z)}
+  const ti=.42,ct=Math.cos(ti),st=Math.sin(ti);
+  for(let t=0;t<6.283;t+=.018)for(let s=0;s<6.283;s+=1.05){const R=1.55+.05*Math.cos(s),x=R*Math.cos(t),y0=.05*Math.sin(s),z0=R*Math.sin(t);
+    const nx=Math.cos(s)*Math.cos(t),ny0=Math.sin(s),nz0=Math.cos(s)*Math.sin(t);put(x,y0*ct-z0*st,y0*st+z0*ct,nx,ny0*ct-nz0*st,ny0*st+nz0*ct)}
+  cx.clearRect(0,0,W,H);
+  if(!gl&&Math.random()<.025)gl={r:(Math.random()*rows)|0,c:(Math.random()*cols*.7)|0,l:4+(Math.random()*14|0),t:6+(Math.random()*10|0)};
+  cx.fillStyle='#f4f4f4';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const l=lb[r*cols+c];if(l<0)continue;
+    if(gl&&r===gl.r&&c>=gl.c&&c<gl.c+gl.l)continue;cx.globalAlpha=.35+l/18;cx.fillText(CH[l],c*cw,r*chh)}
+  if(gl){cx.globalAlpha=1;cx.fillStyle='#ff3b30';for(let c=gl.c;c<gl.c+gl.l;c++)if(lb[gl.r*cols+c]>=0||Math.random()<.5)cx.fillText(G[(Math.random()*G.length)|0],c*cw,gl.r*chh);if(--gl.t<=0)gl=null}
+  cx.globalAlpha=1;
+}
+function tick(){if(paused)return;if(!drag){A+=vA;B+=vB}render();requestAnimationFrame(tick)}
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(!drag)return;B+=(e.clientX-drag.x)*.01;A+=(e.clientY-drag.y)*.01;drag={x:e.clientX,y:e.clientY};if(paused)render()});
+const end=()=>{drag=null};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+if(document.fonts)document.fonts.ready.then(size);
+if(!paused)requestAnimationFrame(tick);
+route();scramble($('.word'));
+}
+</script>
+</body>
+</html>
